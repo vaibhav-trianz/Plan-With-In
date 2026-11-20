@@ -1,0 +1,523 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Refinement Orchestrator",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "health",
+        "summary": "health",
+        "responses": {
+          "200": {
+            "description": "Service is up",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/plans/refine": {
+      "post": {
+        "operationId": "refinePlan",
+        "summary": "Refine plan",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "userInput": {
+                    "type": "object",
+                    "additionalProperties": true
+                  },
+                  "currentPlan": {
+                    "type": "object",
+                    "additionalProperties": true
+                  },
+                  "requestText": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "placesByPreference": {
+                    "type": "object",
+                    "additionalProperties": true
+                  },
+                  "clarificationAnswer": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "userInput",
+                  "currentPlan",
+                  "requestText"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Refinement outcome",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "applied",
+                        "needs_clarification",
+                        "kept_unchanged",
+                        "fallback"
+                      ]
+                    },
+                    "plan": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "planType": {
+                      "type": "string",
+                      "enum": [
+                        "generated",
+                        "repaired",
+                        "regenerated",
+                        "fallback"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "userInput": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "suggestedOptions": {
+                      "type": "array",
+                      "items": {}
+                    },
+                    "clarifyingQuestion": {
+                      "type": "string"
+                    },
+                    "placesByPreference": {
+                      "type": "object",
+                      "additionalProperties": true
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Refinement time limit reached, current plan kept",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "applied",
+                        "needs_clarification",
+                        "kept_unchanged",
+                        "fallback"
+                      ]
+                    },
+                    "plan": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "planType": {
+                      "type": "string",
+                      "enum": [
+                        "generated",
+                        "repaired",
+                        "regenerated",
+                        "fallback"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "userInput": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "suggestedOptions": {
+                      "type": "array",
+                      "items": {}
+                    },
+                    "clarifyingQuestion": {
+                      "type": "string"
+                    },
+                    "placesByPreference": {
+                      "type": "object",
+                      "additionalProperties": true
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/events/UserInputDiffReady": {
+      "post": {
+        "operationId": "receiveUserInputDiffReady",
+        "summary": "Receive UserInputDiffReady",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "refinementId": {
+                    "type": "string"
+                  },
+                  "needsClarification": {
+                    "type": "boolean"
+                  },
+                  "userInput": {
+                    "type": "object",
+                    "additionalProperties": true
+                  },
+                  "currentPlan": {
+                    "type": "object",
+                    "additionalProperties": true
+                  },
+                  "placesByPreference": {
+                    "type": "object",
+                    "additionalProperties": true
+                  },
+                  "preferencesAdded": {
+                    "type": "array",
+                    "items": {}
+                  },
+                  "preferencesRemoved": {
+                    "type": "array",
+                    "items": {}
+                  },
+                  "searchTags": {
+                    "type": "object",
+                    "additionalProperties": true
+                  },
+                  "lat": {
+                    "type": "number"
+                  },
+                  "lng": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "refinementId",
+                  "needsClarification"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Event accepted or ignored",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "accepted": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "accepted"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid event payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/events/PlacesReady": {
+      "post": {
+        "operationId": "receivePlacesReady",
+        "summary": "Receive PlacesReady",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "refinementId": {
+                    "type": "string"
+                  },
+                  "searchFailed": {
+                    "type": "boolean"
+                  },
+                  "userInput": {
+                    "type": "object",
+                    "additionalProperties": true
+                  },
+                  "currentPlan": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                },
+                "required": [
+                  "refinementId",
+                  "searchFailed"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Event accepted or ignored",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "accepted": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "accepted"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid event payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/events/PlanRepairChecked": {
+      "post": {
+        "operationId": "receivePlanRepairChecked",
+        "summary": "Receive PlanRepairChecked",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "refinementId": {
+                    "type": "string"
+                  },
+                  "feasible": {
+                    "type": "boolean"
+                  },
+                  "plan": {
+                    "type": "object",
+                    "additionalProperties": true
+                  },
+                  "planType": {
+                    "type": "string",
+                    "enum": [
+                      "generated",
+                      "repaired",
+                      "regenerated",
+                      "fallback"
+                    ]
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "refinementId",
+                  "feasible"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Event accepted or ignored",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "accepted": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "accepted"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid event payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/events/PlanRegenerated": {
+      "post": {
+        "operationId": "receivePlanRegenerated",
+        "summary": "Receive PlanRegenerated",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "refinementId": {
+                    "type": "string"
+                  },
+                  "plan": {
+                    "type": "object",
+                    "additionalProperties": true
+                  },
+                  "planType": {
+                    "type": "string",
+                    "enum": [
+                      "generated",
+                      "repaired",
+                      "regenerated",
+                      "fallback"
+                    ]
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "refinementId",
+                  "plan"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Event accepted or ignored",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "accepted": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "accepted"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid event payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

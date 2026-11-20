@@ -1,0 +1,109 @@
+{
+  "openapi": "3.0.3",
+  "info": { "title": "Place Discovery Agent", "version": "4" },
+  "components": {
+    "securitySchemes": {
+      "serviceToken": { "type": "http", "scheme": "bearer", "bearerFormat": "JWT" }
+    }
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "health",
+        "operationId": "health",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["status"],
+                  "properties": { "status": { "type": "string" } }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/events/UserInputDiffReady": {
+      "post": {
+        "summary": "Receive UserInputDiffReady",
+        "operationId": "Receive UserInputDiffReady",
+        "security": [{ "serviceToken": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["refinementId"],
+                "properties": {
+                  "lat": { "type": "number" },
+                  "lng": { "type": "number" },
+                  "userInput": { "type": "object", "additionalProperties": true },
+                  "searchTags": { "type": "object", "additionalProperties": true },
+                  "currentPlan": { "type": "object", "additionalProperties": true },
+                  "refinementId": { "type": "string" },
+                  "preferencesAdded": { "type": "array", "items": {} },
+                  "needsClarification": { "type": "boolean" },
+                  "placesByPreference": { "type": "object", "additionalProperties": true },
+                  "preferencesRemoved": { "type": "array", "items": {} }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["accepted"],
+                  "properties": { "accepted": { "type": "boolean" } }
+                }
+              }
+            }
+          },
+          "400": { "description": "Invalid event" },
+          "401": { "description": "Missing, expired or badly signed service token" },
+          "503": { "description": "Infrastructure failure after retries" }
+        }
+      }
+    },
+    "/api/discovery/places/{refinementId}": {
+      "get": {
+        "summary": "Get places by preference",
+        "operationId": "Get places by preference",
+        "security": [{ "serviceToken": [] }],
+        "parameters": [
+          { "in": "path", "name": "refinementId", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["searchFailed", "placesByPreference"],
+                  "properties": {
+                    "searchFailed": { "type": "boolean" },
+                    "noPlacesFound": { "type": "array", "items": {} },
+                    "placesByPreference": { "type": "object", "additionalProperties": true }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "description": "Missing, expired or badly signed service token" },
+          "404": { "description": "refinement not found" },
+          "503": { "description": "Storage unavailable" }
+        }
+      }
+    }
+  }
+}

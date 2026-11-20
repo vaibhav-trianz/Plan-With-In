@@ -1,0 +1,177 @@
+{
+  "version": 1,
+  "service_key": "planwithin-backend",
+  "requirements": [
+    {
+      "req_key": "REQ-001",
+      "status": "not_implemented",
+      "file": "backend/src/refine/refineTools.ts",
+      "line": 213,
+      "symbol": "normalizeUserInput",
+      "test": "",
+      "note": "No LLM agent is built in this service; the approved plan covers only the in-process tools and routes the agents call. Only input normalization exists; no intent agent, clarification flow or prompt-injection handling."
+    },
+    {
+      "req_key": "REQ-002",
+      "status": "partial",
+      "file": "backend/src/services/mapsService.js",
+      "line": 22,
+      "symbol": "mapPreferenceToOSM",
+      "test": "tests/services.test.ts: mapPreferenceToOSM (CU3) returns the sanitized tag when given",
+      "note": "Search tag plumbing (sanitized free-text tag onto a fixed preference) exists; the LLM mapping of free text and the clarify-on-unmapped step are not built."
+    },
+    {
+      "req_key": "REQ-003",
+      "status": "partial",
+      "file": "backend/src/refine/refineTools.ts",
+      "line": 213,
+      "symbol": "normalizeUserInput",
+      "test": "tests/refine.test.ts: POST /api/refine/user-input/normalize maps the loose generate-style body",
+      "note": "Normalizes userInput (preferences, totalTime, budget, returnToHub) and feasibility trims nothing; the structured diff and affected-step list are not computed here."
+    },
+    {
+      "req_key": "REQ-004",
+      "status": "partial",
+      "file": "backend/src/refine/refineTools.ts",
+      "line": 542,
+      "symbol": "searchPlaces",
+      "test": "tests/refine.test.ts: GET /api/refine/places/search searches only the listed preferences, passes the tag",
+      "note": "In-process tool searches only the preferences it is given, with an optional tag; the LLM agent that decides which interests changed is not built."
+    },
+    {
+      "req_key": "REQ-005",
+      "status": "partial",
+      "file": "backend/src/refine/refineTools.ts",
+      "line": 542,
+      "symbol": "searchPlaces",
+      "test": "tests/refine.test.ts: answers a repeated search from the place cache without an external call",
+      "note": "Unlisted preferences are never searched and regeneratePlan takes the supplied placesByPreference; the decision of what to reuse is up to the caller. Repeated searches are served from a cache."
+    },
+    {
+      "req_key": "REQ-006",
+      "status": "implemented",
+      "file": "backend/src/refine/refineTools.ts",
+      "line": 542,
+      "symbol": "searchPlaces",
+      "test": "tests/refine.test.ts: GET /api/refine/places/search ... returns normalized places",
+      "note": "Uses discoverPlacesStrict, which returns normalizePlace output as generatePlan expects."
+    },
+    {
+      "req_key": "REQ-007",
+      "status": "not_implemented",
+      "file": "backend/src/refine/refineTools.ts",
+      "line": 433,
+      "symbol": "regeneratePlan",
+      "test": "tests/refine.test.ts: POST /api/refine/plan/regenerate regenerates from the supplied places",
+      "note": "Full regeneration tool exists via generatePlan; the strictly-more-than-half threshold and the repair-versus-regenerate choice are not implemented."
+    },
+    {
+      "req_key": "REQ-008",
+      "status": "partial",
+      "file": "backend/src/refine/refineTools.ts",
+      "line": 614,
+      "symbol": "recomputeLegs",
+      "test": "tests/refine.test.ts: recomputes only the travel legs next to the affected step and leaves the rest untouched",
+      "note": "Leaves every step except neighbouring legs untouched; no repair agent chooses what to keep."
+    },
+    {
+      "req_key": "REQ-009",
+      "status": "not_implemented",
+      "file": "backend/src/refine/refineTools.ts",
+      "line": 614,
+      "symbol": "recomputeLegs",
+      "test": "",
+      "note": "No tool replaces the affected activity steps; only neighbouring travel legs are recomputed."
+    },
+    {
+      "req_key": "REQ-010",
+      "status": "implemented",
+      "file": "backend/src/refine/refineTools.ts",
+      "line": 614,
+      "symbol": "recomputeLegs",
+      "test": "tests/refine.test.ts: POST /api/refine/plan/legs/recompute issues the legs in parallel",
+      "note": "Recomputes the TRAVEL/RETURN steps next to affected steps through routingService (strict variant), parallel, uncached legs only."
+    },
+    {
+      "req_key": "REQ-011",
+      "status": "implemented",
+      "file": "backend/src/refine/refineTools.ts",
+      "line": 379,
+      "symbol": "checkFeasibility",
+      "test": "tests/refine.test.ts: treats a plan exactly at the time and budget limit as feasible; checks the return leg only when returnToHub is true",
+      "note": "Fixed-code check; addReturnLeg (line 490) picks the hub through transportHubService (test: routes from the last activity to the nearest hub)."
+    },
+    {
+      "req_key": "REQ-012",
+      "status": "not_implemented",
+      "file": "backend/src/refine/refineTools.ts",
+      "line": 433,
+      "symbol": "regeneratePlan",
+      "test": "tests/refine.test.ts: answers 422 when no feasible plan exists",
+      "note": "Infeasible regeneration answers 422 and place search returns an empty list for a missing interest, but there is no closest-feasible fallback or keep-existing-step logic."
+    },
+    {
+      "req_key": "REQ-013",
+      "status": "not_implemented",
+      "file": "",
+      "line": "",
+      "symbol": "",
+      "test": "",
+      "note": "No LLM agent is built in this service; the approved plan covers only the in-process tools and routes the agents call."
+    },
+    {
+      "req_key": "REQ-014",
+      "status": "implemented",
+      "file": "backend/src/routes/planRoutes.js",
+      "line": 129,
+      "symbol": "POST /generate (generateFullPlan, line 21)",
+      "test": "tests/existing.test.ts: POST /api/plans/generate returns status, bestPlan, anchorHub and metadata",
+      "note": "Existing routes keep their paths, messages and status codes; the old service functions are unchanged beside new strict variants."
+    },
+    {
+      "req_key": "REQ-015",
+      "status": "implemented",
+      "file": "backend/src/refine/refineTools.ts",
+      "line": 109,
+      "symbol": "RefineDeps / createDefaultDeps",
+      "test": "tests/refine.test.ts: GET /api/refine/places/search ...",
+      "note": "Tools call mapsService, placeDiscovery, routingService, transportHubService and generateFullPlan as in-process functions."
+    },
+    {
+      "req_key": "REQ-016",
+      "status": "partial",
+      "file": "backend/src/refine/refineRoutes.ts",
+      "line": 59,
+      "symbol": "createRefineRouter",
+      "test": "tests/refine.test.ts: POST /api/refine/user-input/normalize",
+      "note": "Server-side routes under /api/refine need no sign-in and take the plan from the client; the natural-language route and the React text box are not built."
+    },
+    {
+      "req_key": "REQ-017",
+      "status": "not_implemented",
+      "file": "",
+      "line": "",
+      "symbol": "",
+      "test": "",
+      "note": "No conflict detection or confirmation flow; it depends on the Intent Agent that is not built here."
+    },
+    {
+      "req_key": "REQ-018",
+      "status": "implemented",
+      "file": "backend/src/refine/refineContext.ts",
+      "line": 205,
+      "symbol": "retryOnce",
+      "test": "tests/refineContext.test.ts: retries a failing call exactly once ...; raises an ExternalCallError with the keep-current-plan message after the second failure",
+      "note": "One retry with a short per-attempt timeout; a second failure gives 502 with a message that the current plan is kept (tests/refine.test.ts: answers 502 after exactly one retry)."
+    },
+    {
+      "req_key": "REQ-019",
+      "status": "implemented",
+      "file": "backend/src/refine/refineContext.ts",
+      "line": 262,
+      "symbol": "createRefineContext (deadline, caches, counters)",
+      "test": "tests/refine.test.ts: a one-interest edit versus full regeneration makes fewer external calls than regenerating the same plan",
+      "note": "9 s hard deadline (502 when passed), shared TTL caches and parallel leg calls. No wall-clock benchmark against real services."
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "openapi": "3.0.3",
+  "info": { "title": "Itinerary Repair Agent", "version": "1.0.0" },
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "health",
+        "summary": "health",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": { "type": "object", "required": ["status"], "properties": { "status": { "type": "string" } } }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/events/PlacesReady": {
+      "post": {
+        "operationId": "receivePlacesReady",
+        "summary": "Receive PlacesReady",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["refinementId", "searchFailed", "userInput", "currentPlan"],
+                "properties": {
+                  "refinementId": { "type": "string", "minLength": 1 },
+                  "searchFailed": { "type": "boolean" },
+                  "userInput": { "type": "object", "additionalProperties": true },
+                  "currentPlan": { "type": "object", "additionalProperties": true }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Accepted for background processing",
+            "content": {
+              "application/json": {
+                "schema": { "type": "object", "required": ["accepted"], "properties": { "accepted": { "type": "boolean" } } }
+              }
+            }
+          },
+          "400": { "description": "Invalid event body or malformed JSON" },
+          "401": { "description": "A bearer token was sent and is invalid or expired" }
+        }
+      }
+    },
+    "/api/repair/fallback": {
+      "post": {
+        "operationId": "fallbackToClosestFeasiblePlan",
+        "summary": "Fall back to closest feasible plan",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["refinementId", "userInput"],
+                "properties": {
+                  "refinementId": { "type": "string", "minLength": 1 },
+                  "userInput": { "type": "object", "additionalProperties": true }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Closest feasible plan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["plan", "planType"],
+                  "properties": {
+                    "plan": { "type": "object", "additionalProperties": true },
+                    "message": { "type": "string" },
+                    "planType": { "type": "string", "enum": ["generated", "repaired", "regenerated", "fallback"] }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "description": "Invalid request body or malformed JSON" },
+          "401": { "description": "Missing, expired or badly signed bearer token" },
+          "422": {
+            "description": "No feasible plan found, or unknown refinement id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "error": { "type": "string" }, "message": { "type": "string" } }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": { "bearerAuth": { "type": "http", "scheme": "bearer", "bearerFormat": "JWT" } }
+  }
+}

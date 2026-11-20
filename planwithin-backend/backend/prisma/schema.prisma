@@ -1,0 +1,29 @@
+// UserInput record shape for the refinement flow.
+// Applied with `prisma db push` (the migration convention for MongoDB).
+// Nothing in the refinement flow writes to this model; the Mongoose models are untouched.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("MONGO_URI")
+}
+
+type GeoPoint {
+  lat Float
+  lng Float
+}
+
+model UserInput {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  budget      Float
+  location    GeoPoint
+  totalTime   Int
+  bufferTime  Int      @default(30)
+  preferences String[]
+  returnToHub Boolean  @default(false)
+
+  @@map("userinputs")
+}

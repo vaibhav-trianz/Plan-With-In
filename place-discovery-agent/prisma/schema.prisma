@@ -1,0 +1,32 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model RefinementSearch {
+  refinementId String    @id @map("refinement_id")
+  searchFailed Boolean   @map("search_failed")
+  publishedAt  DateTime? @map("published_at") @db.Timestamptz(6)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  places PlacesByPreference[]
+
+  @@map("refinement_search")
+}
+
+model PlacesByPreference {
+  refinementId  String           @map("refinement_id")
+  preference    String
+  searchTag     String           @map("search_tag")
+  reused        Boolean
+  noPlacesFound Boolean          @map("no_places_found")
+  places        Json
+  refinement    RefinementSearch @relation(fields: [refinementId], references: [refinementId], onDelete: Cascade)
+
+  @@id([refinementId, preference])
+  @@map("places_by_preference")
+}

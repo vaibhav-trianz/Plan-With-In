@@ -1,0 +1,74 @@
+{
+  "plan_id": "paln-with-in-61879934",
+  "generated_at": "2026-11-19T05:56:11.533304+00:00",
+  "phase": "done",
+  "gate_chain_complete": true,
+  "gate4_approved": false,
+  "verified": false,
+  "unverified_reasons": [
+    "1 gating blocker(s) outstanding: integration_check_failed"
+  ],
+  "gating_blockers": [
+    {
+      "service_key": "*",
+      "kind": "integration_check_failed",
+      "summary": "the merged https://github.com/bindusri2605/PlanWithIn.git fails its combined check (1 defect(s)): [missing_test] no test runner in package.json devDependencies (jest or vitest) \u2014 the suite the plan requires cannot be run"
+    }
+  ],
+  "gates_run": [
+    "blocked",
+    "contract_ok",
+    "contracts",
+    "done",
+    "error",
+    "mock_urls",
+    "total"
+  ],
+  "services": {
+    "refinement-orchestrator": {
+      "worker_status": "done",
+      "included": true,
+      "reason": null,
+      "blockers": [
+        "dependency_unbuilt"
+      ]
+    },
+    "intent-agent": {
+      "worker_status": "done",
+      "included": true,
+      "reason": null,
+      "blockers": [
+        "dependency_unbuilt"
+      ]
+    },
+    "place-discovery-agent": {
+      "worker_status": "done",
+      "included": true,
+      "reason": null,
+      "blockers": [
+        "dependency_unbuilt"
+      ]
+    },
+    "itinerary-repair-agent": {
+      "worker_status": "done",
+      "included": true,
+      "reason": null,
+      "blockers": [
+        "dependency_unbuilt"
+      ]
+    },
+    "planwithin-backend": {
+      "worker_status": "done",
+      "included": true,
+      "reason": null,
+      "blockers": []
+    },
+    "planwithin-frontend": {
+      "worker_status": "done",
+      "included": true,
+      "reason": null,
+      "blockers": []
+    }
+  },
+  "include_failed": false
+}

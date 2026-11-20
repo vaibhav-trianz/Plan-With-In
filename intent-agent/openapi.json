@@ -1,0 +1,152 @@
+{
+  "openapi": "3.0.3",
+  "info": { "title": "Intent Agent", "version": "1.0.0" },
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "health",
+        "summary": "health",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["status"],
+                  "properties": { "status": { "type": "string" } }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/events/RefinementRequested": {
+      "post": {
+        "operationId": "receiveRefinementRequested",
+        "summary": "Receive RefinementRequested",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["refinementId", "requestText", "userInput", "currentPlan"],
+                "properties": {
+                  "refinementId": { "type": "string" },
+                  "requestText": { "type": "string" },
+                  "clarificationAnswer": { "type": "string" },
+                  "userInput": { "type": "object", "additionalProperties": true },
+                  "currentPlan": { "type": "object", "additionalProperties": true },
+                  "placesByPreference": { "type": "object", "additionalProperties": true }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Accepted; the refinement is processed in the background",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["accepted"],
+                  "properties": { "accepted": { "type": "boolean" } }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid event payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": { "error": { "type": "string" } }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/intent/diffs/{refinementId}": {
+      "get": {
+        "operationId": "getUserInputDiff",
+        "summary": "Get userInput diff",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "refinementId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "The stored diff",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["needsClarification"],
+                  "properties": {
+                    "affectedSteps": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": ["stepIndex", "preference", "change"],
+                        "properties": {
+                          "stepIndex": { "type": "integer" },
+                          "preference": { "type": "string" },
+                          "change": { "type": "string", "enum": ["remove", "add"] }
+                        }
+                      }
+                    },
+                    "budget": { "type": "number" },
+                    "clarifyingQuestion": { "type": "string" },
+                    "needsClarification": { "type": "boolean" },
+                    "preferencesAdded": { "type": "array", "items": { "type": "string" } },
+                    "preferencesRemoved": { "type": "array", "items": { "type": "string" } },
+                    "returnToHub": { "type": "boolean" },
+                    "searchTags": { "type": "object", "additionalProperties": { "type": "string" } },
+                    "suggestedOptions": { "type": "array", "items": { "type": "string" } },
+                    "totalTime": { "type": "integer" }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid request (blank, malformed or unknown refinementId)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": { "error": { "type": "string" } }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, expired or badly signed bearer token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["error"],
+                  "properties": { "error": { "type": "string" } }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": { "type": "http", "scheme": "bearer", "bearerFormat": "JWT" }
+    }
+  }
+}

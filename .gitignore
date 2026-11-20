@@ -1,0 +1,19 @@
+# Dependencies & build output
+**/node_modules/
+**/dist/
+**/build/
+**/coverage/
+
+# Secrets (use .env.example only)
+**/.env
+**/.env.local
+**/.env.*.local
+
+# Logs & OS
+*.log
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+!.vscode/settings.json
